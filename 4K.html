@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一键变高清 Pro</title>
+    <style>
+        :root {
+            --bg: #0e0e14;
+            --panel-bg: #16161f;
+            --card-bg: #1f1f2b;
+            --text: #eee;
+            --text2: #999;
+            --accent: #ff6b6b;
+            --accent2: #4da6ff;
+            --accent3: #6bcf7f;
+            --border: #2a2a3a;
+            --hover: #2c2c3c;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --radius: 12px;
+            --radius-sm: 6px;
+            --transition: 0.25s ease;
+            --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            height: 52px;
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 16px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .topbar .logo {
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ff6b6b, #ff9a56, #4da6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+        }
+        .topbar .logo span {
+            font-weight: 300;
+            font-size: 13px;
+            -webkit-text-fill-color: var(--text2);
+            background: none;
+            margin-left: 6px;
+        }
+        .topbar .actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 7px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            font-family: var(--font);
+            transition: var(--transition);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.3px;
+        }
+        .btn:hover {
+            background: var(--hover);
+            border-color: #555;
+            transform: translateY(-1px);
+        }
+        .btn.accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn.accent:hover {
+            background: #ff5252;
+            border-color: #ff5252;
+        }
+        .btn.accent2 {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn.accent2:hover {
+            background: #3d94e0;
+            border-color: #3d94e0;
+        }
+        .btn.accent3 {
+            background: var(--accent3);
+            border-color: var(--accent3);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn.accent3:hover {
+            background: #5abe70;
+            border-color: #5abe70;
+        }
+        .btn.small {
+            padding: 4px 12px;
+            font-size: 11px;
+        }
+
+        /* ===== 主体 ===== */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== 左侧预览区 ===== */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #09090d;
+            position: relative;
+            overflow: hidden;
+            min-width: 500px;
+        }
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel-bg);
+            flex-shrink: 0;
+            min-height: 44px;
+        }
+        .preview-header .title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2);
+        }
+        .preview-header .title strong {
+            color: var(--text);
+        }
+        .preview-header .badge {
+            font-size: 11px;
+            padding: 2px 12px;
+            border-radius: 20px;
+            background: var(--card-bg);
+            color: var(--text2);
+            border: 1px solid var(--border);
+        }
+        .preview-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .preview-container .drop-zone {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transition: var(--transition);
+            border: 2px dashed transparent;
+            border-radius: var(--radius);
+            margin: 12px;
+        }
+        .preview-container .drop-zone.active {
+            border-color: var(--accent2);
+            background: rgba(77, 166, 255, 0.05);
+            pointer-events: all;
+        }
+        .drop-zone .icon {
+            font-size: 72px;
+            opacity: 0.4;
+            margin-bottom: 12px;
+        }
+        .drop-zone .text {
+            font-size: 16px;
+            color: var(--text2);
+            letter-spacing: 0.5px;
+        }
+        .drop-zone .sub {
+            font-size: 12px;
+            color: #666;
+            margin-top: 6px;
+        }
+        .preview-container .media-wrapper {
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .preview-container .media-wrapper img,
+        .preview-container .media-wrapper video {
+            max-width: 100%;
+            max-height: 75vh;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            display: block;
+        }
+        .preview-container .media-wrapper audio {
+            width: 80%;
+            min-width: 300px;
+            max-width: 600px;
+        }
+        .preview-container .media-wrapper .placeholder {
+            color: #444;
+            font-size: 14px;
+            text-align: center;
+            padding: 40px;
+        }
+        .preview-container .media-wrapper .file-info {
+            position: absolute;
+            bottom: -36px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: var(--text2);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 16px;
+            border-radius: 20px;
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+        }
+        .preview-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px;
+            border-top: 1px solid var(--border);
+            background: var(--panel-bg);
+            flex-shrink: 0;
+            min-height: 40px;
+        }
+        .preview-footer .info {
+            font-size: 12px;
+            color: var(--text2);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .preview-footer .info .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .preview-footer .info .dot.ready {
+            background: var(--accent3);
+        }
+        .preview-footer .info .dot.processing {
+            background: var(--accent);
+            animation: pulse 0.8s infinite;
+        }
+
+        /* ===== 右侧工具栏 ===== */
+        .toolbar {
+            width: 420px;
+            min-width: 420px;
+            background: var(--panel-bg);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .toolbar-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            background: var(--panel-bg);
+        }
+        .toolbar-header .count {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text2);
+            background: var(--card-bg);
+            padding: 1px 10px;
+            border-radius: 12px;
+            margin-left: auto;
+        }
+        .toolbar-body {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 14px 18px 20px;
+            scroll-behavior: smooth;
+        }
+        .toolbar-body::-webkit-scrollbar {
+            width: 4px;
+        }
+        .toolbar-body::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        .section {
+            margin-bottom: 18px;
+        }
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text2);
+            margin-bottom: 6px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title .badge {
+            font-size: 10px;
+            background: var(--card-bg);
+            padding: 0 8px;
+            border-radius: 8px;
+            color: var(--text2);
+            text-transform: none;
+        }
+
+        /* 文件上传区 */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--card-bg);
+            position: relative;
+        }
+        .upload-area:hover {
+            border-color: var(--accent2);
+            background: var(--hover);
+        }
+        .upload-area .icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .upload-area .label {
+            font-size: 13px;
+            color: var(--text2);
+        }
+        .upload-area .label strong {
+            color: var(--text);
+        }
+        .upload-area .hint {
+            font-size: 11px;
+            color: #555;
+            margin-top: 2px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+
+        /* 参数滑块 */
+        .param-group {
+            margin: 6px 0 10px;
+        }
+        .param-group .param-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            margin-bottom: 2px;
+            color: #bbb;
+            letter-spacing: 0.3px;
+            align-items: center;
+        }
+        .param-group .param-header .val {
+            color: var(--accent2);
+            font-weight: 600;
+            font-size: 12px;
+            background: var(--card-bg);
+            padding: 0 8px;
+            border-radius: 4px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #2e2e3e;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: 2px solid var(--accent2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition: var(--transition);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 按钮行 */
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+        .btn-row .btn {
+            flex: 1;
+            justify-content: center;
+            min-width: 60px;
+        }
+        .btn-row .btn.full {
+            flex: 1 1 100%;
+        }
+
+        /* 自定义名称 */
+        .name-input-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .name-input-group input {
+            flex: 1;
+            padding: 7px 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-family: var(--font);
+            font-size: 13px;
+            transition: var(--transition);
+        }
+        .name-input-group input:focus {
+            outline: none;
+            border-color: var(--accent2);
+            box-shadow: 0 0 0 3px rgba(77, 166, 255, 0.1);
+        }
+        .name-input-group input::placeholder {
+            color: #555;
+        }
+
+        /* 文件类型标签 */
+        .file-type-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .file-type-tab {
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text2);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .file-type-tab:hover {
+            background: var(--hover);
+            color: #fff;
+        }
+        .file-type-tab.active {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #fff;
+        }
+
+        /* 状态提示 */
+        .status-msg {
+            font-size: 12px;
+            color: var(--text2);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--card-bg);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 32px;
+        }
+        .status-msg .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent2);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        .status-msg .spinner.active {
+            display: inline-block;
+        }
+        .status-msg .icon-ok {
+            color: var(--accent3);
+        }
+        .status-msg .icon-warn {
+            color: var(--accent);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1100px) {
+            .toolbar {
+                width: 340px;
+                min-width: 340px;
+            }
+            .preview-area {
+                min-width: 300px;
+            }
+        }
+        @media (max-width: 800px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .preview-area {
+                min-width: auto;
+                min-height: 300px;
+                flex: 1;
+            }
+            .toolbar {
+                width: 100%;
+                min-width: auto;
+                max-height: 50vh;
+                flex-shrink: 1;
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+            .preview-container .media-wrapper img,
+            .preview-container .media-wrapper video {
+                max-height: 40vh;
+            }
+        }
+
+        /* ===== 工具类 ===== */
+        .hidden {
+            display: none !important;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 6px 0;
+            display: none;
+        }
+        .progress-bar.active {
+            display: block;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent2), var(--accent3));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* 格式选择 */
+        .format-select {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .format-select .fmt-btn {
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text2);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .format-select .fmt-btn:hover {
+            background: var(--hover);
+            color: #fff;
+        }
+        .format-select .fmt-btn.active {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #fff;
+        }
+
+        /* 预览切换按钮 */
+        .preview-toggle {
+            display: flex;
+            gap: 4px;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            border: 1px solid var(--border);
+        }
+        .preview-toggle .tbtn {
+            padding: 3px 12px;
+            border-radius: 4px;
+            border: none;
+            background: transparent;
+            color: var(--text2);
+            font-size: 12px;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: var(--transition);
+        }
+        .preview-toggle .tbtn.active {
+            background: var(--accent2);
+            color: #fff;
+        }
+        .preview-toggle .tbtn:hover:not(.active) {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 顶部栏 ===== -->
+    <div class="topbar">
+        <div class="logo">✦ 一键变高清 <span>Pro</span></div>
+        <div class="actions">
+            <button class="btn small" id="btnOpen">📂 打开文件</button>
+            <button class="btn small" id="btnClear">🗑 清空</button>
+            <button class="btn accent2" id="btnProcess">⚡ 一键变高清</button>
+            <button class="btn accent" id="btnExport">💾 导出</button>
+        </div>
+    </div>
+
+    <!-- ===== 主体 ===== -->
+    <div class="main-container">
+
+        <!-- ===== 左侧预览区 ===== -->
+        <div class="preview-area" id="previewArea">
+            <div class="preview-header">
+                <div class="title">📺 预览 <strong id="fileNameDisplay">未选择文件</strong></div>
+                <div class="badge" id="fileTypeBadge">—</div>
+            </div>
+            <div class="preview-container" id="previewContainer">
+                <div class="drop-zone" id="dropZone">
+                    <span class="icon">📤</span>
+                    <span class="text">拖拽文件到此处 或 点击上方「打开文件」</span>
+                    <span class="sub">支持图片 · 视频 · 音频 · 几乎所有格式</span>
+                </div>
+                <div class="media-wrapper" id="mediaWrapper">
+                    <div class="placeholder" id="placeholderMsg">⬆ 上传文件后，此处将显示预览</div>
+                </div>
+            </div>
+            <div class="preview-footer">
+                <div class="info">
+                    <span><span class="dot ready" id="statusDot"></span> <span id="statusText">就绪</span></span>
+                    <span id="fileSizeInfo">—</span>
+                </div>
+                <div class="preview-toggle">
+                    <button class="tbtn active" data-mode="original">原图</button>
+                    <button class="tbtn" data-mode="enhanced">增强后</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 右侧工具栏 ===== -->
+        <div class="toolbar" id="toolbar">
+            <div class="toolbar-header">
+                ⚙️ 变高清控制台
+                <span class="count" id="fileCount">未加载</span>
+            </div>
+            <div class="toolbar-body" id="toolbarBody">
+
+                <!-- 文件上传 -->
+                <div class="section">
+                    <div class="section-title">📁 文件源</div>
+                    <div class="upload-area" id="uploadArea">
+                        <span class="icon">📎</span>
+                        <span class="label">点击选择或拖拽 <strong>图片 / 视频 / 音频</strong></span>
+                        <span class="hint">支持几乎所有格式 (JPG, PNG, MP4, MOV, MP3, WAV, ...)</span>
+                    </div>
+                    <input type="file" id="fileInput" accept="*/*" multiple>
+                    <div class="file-type-tabs" id="fileTypeTabs">
+                        <button class="file-type-tab active" data-type="all">全部</button>
+                        <button class="file-type-tab" data-type="image">🖼 图片</button>
+                        <button class="file-type-tab" data-type="video">🎬 视频</button>
+                        <button class="file-type-tab" data-type="audio">🎵 音频</button>
+                    </div>
+                </div>
+
+                <!-- 变高清参数 -->
+                <div class="section" id="paramSection">
+                    <div class="section-title">🎯 变高清参数 <span class="badge">调节强度</span></div>
+
+                    <!-- 通用参数 -->
+                    <div class="param-group">
+                        <div class="param-header">
+                            <span>📈 增强强度</span>
+                            <span class="val" id="strengthVal">80%</span>
+                        </div>
+                        <input type="range" id="strength" min="10" max="100" value="80">
+                        <div style="font-size:11px;color:#666;margin-top:2px;">强度越高，分辨率/比特率/帧率提升越大</div>
+                    </div>
+
+                    <!-- 图片专用 -->
+                    <div class="param-group" id="paramImage">
+                        <div class="param-header">
+                            <span>🔍 分辨率倍数</span>
+                            <span class="val" id="scaleVal">2.0x</span>
+                        </div>
+                        <input type="range" id="scale" min="1.0" max="4.0" step="0.1" value="2.0">
+                    </div>
+                    <div class="param-group" id="paramImageSharpen">
+                        <div class="param-header">
+                            <span>✨ 锐化强度</span>
+                            <span class="val" id="sharpenVal">50%</span>
+                        </div>
+                        <input type="range" id="sharpen" min="0" max="100" value="50">
+                    </div>
+
+                    <!-- 视频专用 -->
+                    <div class="param-group hidden" id="paramVideo">
+                        <div class="param-header">
+                            <span>🎞 帧率 (FPS)</span>
+                            <span class="val" id="fpsVal">60</span>
+                        </div>
+                        <input type="range" id="fps" min="24" max="120" step="1" value="60">
+                    </div>
+                    <div class="param-group hidden" id="paramVideoBitrate">
+                        <div class="param-header">
+                            <span>📊 比特率</span>
+                            <span class="val" id="bitrateVal">中</span>
+                        </div>
+                        <input type="range" id="bitrate" min="1" max="5" step="1" value="3">
+                        <div style="display:flex;justify-content:space-between;font-size:10px;color:#555;padding:0 2px;">
+                            <span>低</span><span>中</span><span>高</span>
+                        </div>
+                    </div>
+
+                    <!-- 音频专用 -->
+                    <div class="param-group hidden" id="paramAudio">
+                        <div class="param-header">
+                            <span>🎵 采样率 (kHz)</span>
+                            <span class="val" id="sampleRateVal">96</span>
+                        </div>
+                        <input type="range" id="sampleRate" min="44.1" max="192" step="0.1" value="96">
+                    </div>
+                    <div class="param-group hidden" id="paramAudioBitdepth">
+                        <div class="param-header">
+                            <span>🔊 位深度</span>
+                            <span class="val" id="bitDepthVal">24</span>
+                        </div>
+                        <input type="range" id="bitDepth" min="16" max="32" step="1" value="24">
+                    </div>
+                </div>
+
+                <!-- 输出设置 -->
+                <div class="section">
+                    <div class="section-title">📤 输出设置</div>
+                    <div class="name-input-group">
+                        <input type="text" id="outputName" placeholder="自定义文件名 (不含扩展名)" value="enhanced_media">
+                        <span style="font-size:12px;color:#666;">.ext</span>
+                    </div>
+                    <div style="margin-top:6px;">
+                        <div class="format-select" id="formatSelect">
+                            <button class="fmt-btn active" data-ext="png" data-mime="image/png">PNG</button>
+                            <button class="fmt-btn" data-ext="jpg" data-mime="image/jpeg">JPG</button>
+                            <button class="fmt-btn" data-ext="webp" data-mime="image/webp">WebP</button>
+                            <button class="fmt-btn" data-ext="mp4" data-mime="video/mp4">MP4</button>
+                            <button class="fmt-btn" data-ext="mov" data-mime="video/quicktime">MOV</button>
+                            <button class="fmt-btn" data-ext="mp3" data-mime="audio/mpeg">MP3</button>
+                            <button class="fmt-btn" data-ext="wav" data-mime="audio/wav">WAV</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 状态 & 操作 -->
+                <div class="section">
+                    <div class="status-msg" id="statusMsg">
+                        <span class="spinner" id="spinner"></span>
+                        <span id="statusMsgText">💡 上传文件后点击「一键变高清」</span>
+                    </div>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="fill" id="progressFill"></div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn accent2" id="btnProcess2">⚡ 一键变高清</button>
+                        <button class="btn accent" id="btnExport2">💾 导出</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn small" id="btnResetParams">🔄 重置参数</button>
+                        <button class="btn small" id="btnClear2">🗑 清空</button>
+                    </div>
+                </div>
+
+                <div style="font-size:11px;color:#444;text-align:center;padding:8px 0 4px;border-top:1px solid var(--border);margin-top:6px;">
+                    ⚡ 所有处理在浏览器本地完成 · 文件不上传服务器
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ========== DOM ==========
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const dropZone = document.getElementById('dropZone');
+            const previewContainer = document.getElementById('previewContainer');
+            const mediaWrapper = document.getElementById('mediaWrapper');
+            const placeholderMsg = document.getElementById('placeholderMsg');
+            const fileNameDisplay = document.getElementById('fileNameDisplay');
+            const fileTypeBadge = document.getElementById('fileTypeBadge');
+            const fileSizeInfo = document.getElementById('fileSizeInfo');
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const statusMsg = document.getElementById('statusMsg');
+            const statusMsgText = document.getElementById('statusMsgText');
+            const spinner = document.getElementById('spinner');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const fileCount = document.getElementById('fileCount');
+
+            // 参数控件
+            const strengthSlider = document.getElementById('strength');
+            const strengthVal = document.getElementById('strengthVal');
+            const scaleSlider = document.getElementById('scale');
+            const scaleVal = document.getElementById('scaleVal');
+            const sharpenSlider = document.getElementById('sharpen');
+            const sharpenVal = document.getElementById('sharpenVal');
+            const fpsSlider = document.getElementById('fps');
+            const fpsVal = document.getElementById('fpsVal');
+            const bitrateSlider = document.getElementById('bitrate');
+            const bitrateVal = document.getElementById('bitrateVal');
+            const sampleRateSlider = document.getElementById('sampleRate');
+            const sampleRateVal = document.getElementById('sampleRateVal');
+            const bitDepthSlider = document.getElementById('bitDepth');
+            const bitDepthVal = document.getElementById('bitDepthVal');
+
+            const outputName = document.getElementById('outputName');
+            const formatBtns = document.querySelectorAll('.fmt-btn');
+            const fileTypeTabs = document.querySelectorAll('.file-type-tab');
+            const previewToggleBtns = document.querySelectorAll('.preview-toggle .tbtn');
+
+            // 按钮
+            const btnOpen = document.getElementById('btnOpen');
+            const btnClear = document.getElementById('btnClear');
+            const btnClear2 = document.getElementById('btnClear2');
+            const btnProcess = document.getElementById('btnProcess');
+            const btnProcess2 = document.getElementById('btnProcess2');
+            const btnExport = document.getElementById('btnExport');
+            const btnExport2 = document.getElementById('btnExport2');
+            const btnResetParams = document.getElementById('btnResetParams');
+
+            // ========== 状态 ==========
+            let currentFile = null; // 当前处理的File对象
+            let currentFileType = null; // 'image' | 'video' | 'audio'
+            let originalDataUrl = null; // 原始文件的数据URL
+            let enhancedDataUrl = null; // 增强后的数据URL
+            let isProcessing = false;
+            let selectedFormat = 'png';
+            let selectedMime = 'image/png';
+            let previewMode = 'original'; // 'original' | 'enhanced'
+
+            // 参数
+            let params = {
+                strength: 80,
+                scale: 2.0,
+                sharpen: 50,
+                fps: 60,
+                bitrate: 3,
+                sampleRate: 96,
+                bitDepth: 24,
+            };
+
+            // ========== 工具函数 ==========
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(1) + ' MB';
+            }
+
+            function getFileExtension(filename) {
+                return filename.split('.').pop().toLowerCase();
+            }
+
+            function getFileType(mimeType) {
+                if (mimeType.startsWith('image/')) return 'image';
+                if (mimeType.startsWith('video/')) return 'video';
+                if (mimeType.startsWith('audio/')) return 'audio';
+                return null;
+            }
+
+            function getMimeFromExt(ext) {
+                const map = {
+                    'png': 'image/png',
+                    'jpg': 'image/jpeg',
+                    'jpeg': 'image/jpeg',
+                    'webp': 'image/webp',
+                    'mp4': 'video/mp4',
+                    'mov': 'video/quicktime',
+                    'avi': 'video/x-msvideo',
+                    'mkv': 'video/x-matroska',
+                    'mp3': 'audio/mpeg',
+                    'wav': 'audio/wav',
+                    'flac': 'audio/flac',
+                    'aac': 'audio/aac',
+                    'ogg': 'audio/ogg',
+                };
+                return map[ext] || null;
+            }
+
+            function setStatus(text, type = 'info') {
+                statusMsgText.textContent = text;
+                statusText.textContent = text;
+                statusDot.className = 'dot';
+                if (type === 'info') {
+                    statusDot.classList.add('ready');
+                } else if (type === 'processing') {
+                    statusDot.classList.add('processing');
+                } else if (type === 'success') {
+                    statusDot.classList.add('ready');
+                    statusDot.style.background = 'var(--accent3)';
+                } else if (type === 'error') {
+                    statusDot.classList.add('ready');
+                    statusDot.style.background = 'var(--accent)';
+                }
+            }
+
+            function showSpinner(show) {
+                spinner.classList.toggle('active', show);
+            }
+
+            function showProgress(show, pct = 0) {
+                progressBar.classList.toggle('active', show);
+                progressFill.style.width = pct + '%';
+            }
+
+            function updateFileCount() {
+                fileCount.textContent = currentFile ? currentFile.name : '未加载';
+            }
+
+            // ========== 参数同步 ==========
+            function syncParams() {
+                params.strength = parseInt(strengthSlider.value);
+                strengthVal.textContent = params.strength + '%';
+                params.scale = parseFloat(scaleSlider.value);
+                scaleVal.textContent = params.scale.toFixed(1) + 'x';
+                params.sharpen = parseInt(sharpenSlider.value);
+                sharpenVal.textContent = params.sharpen + '%';
+                params.fps = parseInt(fpsSlider.value);
+                fpsVal.textContent = params.fps;
+                params.bitrate = parseInt(bitrateSlider.value);
+                const bitrateLabels = ['极低', '低', '中', '高', '极高'];
+                bitrateVal.textContent = bitrateLabels[params.bitrate - 1] || '中';
+                params.sampleRate = parseFloat(sampleRateSlider.value);
+                sampleRateVal.textContent = params.sampleRate;
+                params.bitDepth = parseInt(bitDepthSlider.value);
+                bitDepthVal.textContent = params.bitDepth;
+            }
+
+            function showParamsForType(type) {
+                document.getElementById('paramImage').classList.toggle('hidden', type !== 'image');
+                document.getElementById('paramImageSharpen').classList.toggle('hidden', type !== 'image');
+                document.getElementById('paramVideo').classList.toggle('hidden', type !== 'video');
+                document.getElementById('paramVideoBitrate').classList.toggle('hidden', type !== 'video');
+                document.getElementById('paramAudio').classList.toggle('hidden', type !== 'audio');
+                document.getElementById('paramAudioBitdepth').classList.toggle('hidden', type !== 'audio');
+
+                // 默认格式
+                const formatMap = {
+                    'image': 'png',
+                    'video': 'mp4',
+                    'audio': 'mp3',
+                };
+                const defFmt = formatMap[type] || 'png';
+                setActiveFormat(defFmt);
+            }
+
+            function setActiveFormat(ext) {
+                formatBtns.forEach(b => {
+                    b.classList.toggle('active', b.dataset.ext === ext);
+                });
+                selectedFormat = ext;
+                const mime = getMimeFromExt(ext);
+                if (mime) selectedMime = mime;
+            }
+
+            // ========== 文件加载 ==========
+            function loadFile(file) {
+                if (!file) return;
+                currentFile = file;
+                const type = getFileType(file.type);
+                if (!type) {
+                    setStatus('⚠️ 不支持的文件类型: ' + file.type, 'error');
+                    return;
+                }
+                currentFileType = type;
+
+                // 读取文件
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    originalDataUrl = e.target.result;
+                    enhancedDataUrl = null;
+                    previewMode = 'original';
+                    updatePreviewToggle();
+
+                    // 更新UI
+                    fileNameDisplay.textContent = file.name;
+                    fileTypeBadge.textContent = type.toUpperCase() + ' · ' + getFileExtension(file.name).toUpperCase();
+                    fileSizeInfo.textContent = formatFileSize(file.size);
+                    placeholderMsg.classList.add('hidden');
+                    dropZone.style.display = 'none';
+                    updateFileCount();
+                    showParamsForType(type);
+                    syncParams();
+
+                    // 显示预览
+                    renderPreview('original');
+
+                    setStatus('✅ 已加载: ' + file.name, 'success');
+                    showSpinner(false);
+                    showProgress(false);
+                };
+                reader.onerror = function() {
+                    setStatus('❌ 文件读取失败', 'error');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // ========== 渲染预览 ==========
+            function renderPreview(mode) {
+                const url = mode === 'enhanced' && enhancedDataUrl ? enhancedDataUrl : originalDataUrl;
+                if (!url) {
+                    mediaWrapper.innerHTML = `<div class="placeholder" id="placeholderMsg">⬆ 上传文件后，此处将显示预览</div>`;
+                    return;
+                }
+
+                const type = currentFileType;
+                let html = '';
+                if (type === 'image') {
+                    html = `<img src="${url}" alt="预览" id="previewImg">`;
+                } else if (type === 'video') {
+                    html =
+                        `<video src="${url}" controls autoplay loop muted id="previewVideo" style="max-width:100%;max-height:75vh;"></video>`;
+                } else if (type === 'audio') {
+                    html =
+                        `<div style="width:100%;text-align:center;padding:20px;"><audio src="${url}" controls style="width:100%;max-width:600px;"></audio><div style="margin-top:10px;color:var(--text2);font-size:13px;">🎵 音频预览</div></div>`;
+                }
+                mediaWrapper.innerHTML = html;
+            }
+
+            function updatePreviewToggle() {
+                const btns = document.querySelectorAll('.preview-toggle .tbtn');
+                btns.forEach(b => {
+                    b.classList.toggle('active', b.dataset.mode === previewMode);
+                });
+                // 如果没有增强数据，禁用增强按钮
+                const enhancedBtn = document.querySelector('.preview-toggle .tbtn[data-mode="enhanced"]');
+                if (enhancedBtn) {
+                    enhancedBtn.style.opacity = enhancedDataUrl ? '1' : '0.4';
+                    enhancedBtn.style.cursor = enhancedDataUrl ? 'pointer' : 'not-allowed';
+                    if (!enhancedDataUrl && previewMode === 'enhanced') {
+                        previewMode = 'original';
+                        updatePreviewToggle();
+                    }
+                }
+                renderPreview(previewMode);
+            }
+
+            // ========== 增强处理 ==========
+            function processEnhance() {
+                if (!currentFile || !originalDataUrl) {
+                    setStatus('⚠️ 请先上传文件', 'error');
+                    return;
+                }
+                if (isProcessing) return;
+                isProcessing = true;
+                showSpinner(true);
+                showProgress(true, 0);
+                setStatus('⏳ 正在增强处理...', 'processing');
+                btnProcess.disabled = true;
+                btnProcess2.disabled = true;
+
+                syncParams();
+
+                const type = currentFileType;
+                const strength = params.strength / 100;
+
+                // 根据类型处理
+                if (type === 'image') {
+                    processImage(strength);
+                } else if (type === 'video') {
+                    processVideo(strength);
+                } else if (type === 'audio') {
+                    processAudio(strength);
+                } else {
+                    setStatus('❌ 不支持的类型', 'error');
+                    isProcessing = false;
+                    showSpinner(false);
+                    showProgress(false);
+                    btnProcess.disabled = false;
+                    btnProcess2.disabled = false;
+                }
+            }
+
+            // ---- 图片增强 ----
+            function processImage(strength) {
+                const img = new Image();
+                img.onload = function() {
+                    const scale = 1 + (params.scale - 1) * strength;
+                    const w = Math.round(img.width * scale);
+                    const h = Math.round(img.height * scale);
+                    const sharpenFactor = params.sharpen / 100 * strength;
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    // 绘制缩放
+                    ctx.drawImage(img, 0, 0, w, h);
+                    showProgress(true, 40);
+
+                    // 锐化
+                    if (sharpenFactor > 0.01) {
+                        const imageData = ctx.getImageData(0, 0, w, h);
+                        const data = imageData.data;
+                        const temp = new Uint8ClampedArray(data);
+                        const k = sharpenFactor * 2;
+                        for (let y = 1; y < h - 1; y++) {
+                            for (let x = 1; x < w - 1; x++) {
+                                for (let c = 0; c < 3; c++) {
+                                    const idx = (y * w + x) * 4 + c;
+                                    const val = temp[idx] * (1 + 4 * k) - k * (temp[(y - 1) * w * 4 + x * 4 + c] +
+                                        temp[(y + 1) * w * 4 + x * 4 + c] +
+                                        temp[y * w * 4 + (x - 1) * 4 + c] +
+                                        temp[y * w * 4 + (x + 1) * 4 + c]);
+                                    data[idx] = Math.min(255, Math.max(0, val));
+                                }
+                            }
+                        }
+                        ctx.putImageData(imageData, 0, 0);
+                    }
+                    showProgress(true, 80);
+
+                    // 导出
+                    const mime = selectedMime;
+                    const quality = 0.85 + strength * 0.15;
+                    enhancedDataUrl = canvas.toDataURL(mime, quality);
+                    showProgress(true, 100);
+
+                    setStatus('✅ 图片增强完成！分辨率: ' + w + '×' + h, 'success');
+                    isProcessing = false;
+                    showSpinner(false);
+                    setTimeout(() => showProgress(false), 500);
+                    btnProcess.disabled = false;
+                    btnProcess2.disabled = false;
+
+                    // 切换到增强预览
+                    previewMode = 'enhanced';
+                    updatePreviewToggle();
+                };
+                img.onerror = function() {
+                    setStatus('❌ 图片处理失败', 'error');
+                    isProcessing = false;
+                    showSpinner(false);
+                    showProgress(false);
+                    btnProcess.disabled = false;
+                    btnProcess2.disabled = false;
+                };
+                img.src = originalDataUrl;
+            }
+
+            // ---- 视频增强 ----
+            function processVideo(strength) {
+                // 使用canvas逐帧处理
+                const video = document.createElement('video');
+                video.src = originalDataUrl;
+                video.muted = true;
+                video.loop = false;
+                video.autoplay = false;
+
+                video.onloadedmetadata = function() {
+                    const srcW = video.videoWidth;
+                    const srcH = video.videoHeight;
+                    const srcFps = 30; // 假设原始帧率
+                    const targetFps = Math.round(30 + (params.fps - 30) * strength);
+                    const scale = 1 + (params.scale - 1) * strength * 0.6;
+                    const w = Math.round(srcW * scale);
+                    const h = Math.round(srcH * scale);
+                    const bitrateLevel = params.bitrate / 5;
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    // 使用MediaRecorder录制
+                    const stream = canvas.captureStream(targetFps);
+                    const mimeType = 'video/mp4';
+                    const recorder = new MediaRecorder(stream, {
+                        mimeType: mimeType,
+                        videoBitsPerSecond: Math.round(2000000 + 8000000 * bitrateLevel * strength),
+                    });
+
+                    const chunks = [];
+                    recorder.ondataavailable = function(e) {
+                        if (e.data.size > 0) chunks.push(e.data);
+                    };
+
+                    recorder.onstop = function() {
+                        const blob = new Blob(chunks, { type: mimeType });
+                        enhancedDataUrl = URL.createObjectURL(blob);
+                        showProgress(true, 100);
+                        setStatus('✅ 视频增强完成！分辨率: ' + w + '×' + h + ' · ' + targetFps + 'fps', 'success');
+                        isProcessing = false;
+                        showSpinner(false);
+                        setTimeout(() => showProgress(false), 500);
+                        btnProcess.disabled = false;
+                        btnProcess2.disabled = false;
+                        previewMode = 'enhanced';
+                        updatePreviewToggle();
+                    };
+
+                    // 开始录制
+                    recorder.start(1000 / targetFps);
+                    let currentTime = 0;
+                    const duration = video.duration;
+
+                    function processFrame() {
+                        if (currentTime >= duration || recorder.state === 'inactive') {
+                            if (recorder.state === 'recording') recorder.stop();
+                            return;
+                        }
+                        video.currentTime = currentTime;
+                    }
+
+                    video.onseeked = function() {
+                        ctx.drawImage(video, 0, 0, w, h);
+                        const pct = Math.min(100, (currentTime / duration) * 95);
+                        showProgress(true, pct);
+                        currentTime += 1 / targetFps;
+                        if (currentTime < duration && recorder.state === 'recording') {
+                            setTimeout(processFrame, 10);
+                        } else {
+                            if (recorder.state === 'recording') recorder.stop();
+                        }
+                    };
+
+                    video.onerror = function() {
+                        setStatus('❌ 视频处理失败', 'error');
+                        isProcessing = false;
+                        showSpinner(false);
+                        showProgress(false);
+                        btnProcess.disabled = false;
+                        btnProcess2.disabled = false;
+                    };
+
+                    // 开始处理
+                    setTimeout(processFrame, 100);
+                };
+
+                video.onerror = function() {
+                    setStatus('❌ 视频加载失败', 'error');
+                    isProcessing = false;
+                    showSpinner(false);
+                    showProgress(false);
+                    btnProcess.disabled = false;
+                    btnProcess2.disabled = false;
+                };
+            }
+
+            // ---- 音频增强 ----
+            function processAudio(strength) {
+                const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+
+                fetch(originalDataUrl)
+                    .then(res => res.arrayBuffer())
+                    .then(buffer => audioCtx.decodeAudioData(buffer))
+                    .then(audioBuffer => {
+                        const srcSr = audioBuffer.sampleRate;
+                        const targetSr = Math.round(44100 + (params.sampleRate * 1000 - 44100) * strength);
+                        const bitDepth = Math.round(16 + (params.bitDepth - 16) * strength);
+
+                        // 重采样
+                        const ratio = targetSr / srcSr;
+                        const newLength = Math.round(audioBuffer.length * ratio);
+                        const newBuffer = audioCtx.createBuffer(audioBuffer.numberOfChannels, newLength, targetSr);
+
+                        for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+                            const srcData = audioBuffer.getChannelData(ch);
+                            const dstData = newBuffer.getChannelData(ch);
+                            for (let i = 0; i < newLength; i++) {
+                                const srcIdx = i / ratio;
+                                const idx0 = Math.floor(srcIdx);
+                                const idx1 = Math.min(idx0 + 1, srcData.length - 1);
+                                const frac = srcIdx - idx0;
+                                dstData[i] = srcData[idx0] * (1 - frac) + srcData[idx1] * frac;
+                            }
+                        }
+
+                        // 导出为WAV
+                        const wavData = encodeWAV(newBuffer, bitDepth);
+                        const blob = new Blob([wavData], { type: 'audio/wav' });
+                        enhancedDataUrl = URL.createObjectURL(blob);
+                        showProgress(true, 100);
+
+                        setStatus('✅ 音频增强完成！采样率: ' + targetSr + 'Hz · ' + bitDepth + 'bit', 'success');
+                        isProcessing = false;
+                        showSpinner(false);
+                        setTimeout(() => showProgress(false), 500);
+                        btnProcess.disabled = false;
+                        btnProcess2.disabled = false;
+                        previewMode = 'enhanced';
+                        updatePreviewToggle();
+                    })
+                    .catch(err => {
+                        setStatus('❌ 音频处理失败: ' + err.message, 'error');
+                        isProcessing = false;
+                        showSpinner(false);
+                        showProgress(false);
+                        btnProcess.disabled = false;
+                        btnProcess2.disabled = false;
+                    });
+            }
+
+            // WAV编码
+            function encodeWAV(audioBuffer, bitDepth) {
+                const numChannels = audioBuffer.numberOfChannels;
+                const sampleRate = audioBuffer.sampleRate;
+                const numSamples = audioBuffer.length;
+                const bytesPerSample = bitDepth / 8;
+                const dataSize = numChannels * numSamples * bytesPerSample;
+                const headerSize = 44;
+                const totalSize = headerSize + dataSize;
+
+                const view = new DataView(new ArrayBuffer(totalSize));
+                // RIFF
+                writeString(view, 0, 'RIFF');
+                view.setUint32(4, totalSize - 8, true);
+                writeString(view, 8, 'WAVE');
+                writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+                view.setUint16(32, numChannels * bytesPerSample, true);
+                view.setUint16(34, bitDepth, true);
+                writeString(view, 36, 'data');
+                view.setUint32(40, dataSize, true);
+
+                // 写入音频数据
+                const offset = 44;
+                for (let i = 0; i < numSamples; i++) {
+                    for (let ch = 0; ch < numChannels; ch++) {
+                        const sample = audioBuffer.getChannelData(ch)[i];
+                        const val = Math.max(-1, Math.min(1, sample));
+                        if (bitDepth === 16) {
+                            const intVal = Math.round(val * 32767);
+                            view.setInt16(offset + (i * numChannels + ch) * 2, intVal, true);
+                        } else if (bitDepth === 24) {
+                            const intVal = Math.round(val * 8388607);
+                            const pos = offset + (i * numChannels + ch) * 3;
+                            view.setUint8(pos, intVal & 0xFF);
+                            view.setUint8(pos + 1, (intVal >> 8) & 0xFF);
+                            view.setUint8(pos + 2, (intVal >> 16) & 0xFF);
+                        } else { // 32
+                            const intVal = Math.round(val * 2147483647);
+                            view.setInt32(offset + (i * numChannels + ch) * 4, intVal, true);
+                        }
+                    }
+                }
+                return new Uint8Array(view.buffer);
+            }
+
+            function writeString(view, offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
+
+            // ========== 导出 ==========
+            function exportFile() {
+                const url = enhancedDataUrl || originalDataUrl;
+                if (!url) {
+                    setStatus('⚠️ 没有可导出的文件', 'error');
+                    return;
+                }
+
+                const name = outputName.value.trim() || 'enhanced_media';
+                const ext = selectedFormat;
+                const mime = selectedMime;
+
+                // 如果是增强后的数据，直接导出；如果是原始数据，用当前格式重新编码
+                let dataUrl = url;
+                if (url === originalDataUrl && currentFileType === 'image') {
+                    // 导出原图，但用选择的格式
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        const quality = 0.92;
+                        const exported = canvas.toDataURL(mime, quality);
+                        downloadFile(exported, name + '.' + ext);
+                    };
+                    img.src = url;
+                    return;
+                }
+
+                // 对于视频和音频，直接使用当前数据
+                if (url.startsWith('blob:')) {
+                    // 如果是blob URL，需要fetch
+                    fetch(url)
+                        .then(res => res.blob())
+                        .then(blob => {
+                            const a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob);
+                            a.download = name + '.' + ext;
+                            a.click();
+                            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                        });
+                } else {
+                    downloadFile(url, name + '.' + ext);
+                }
+            }
+
+            function downloadFile(dataUrl, filename) {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setStatus('✅ 导出成功: ' + filename, 'success');
+            }
+
+            // ========== 重置 ==========
+            function resetAll() {
+                currentFile = null;
+                currentFileType = null;
+                originalDataUrl = null;
+                enhancedDataUrl = null;
+                previewMode = 'original';
+                isProcessing = false;
+                showSpinner(false);
+                showProgress(false);
+                btnProcess.disabled = false;
+                btnProcess2.disabled = false;
+
+                mediaWrapper.innerHTML =
+                    `<div class="placeholder" id="placeholderMsg">⬆ 上传文件后，此处将显示预览</div>`;
+                placeholderMsg.classList.remove('hidden');
+                dropZone.style.display = 'flex';
+                fileNameDisplay.textContent = '未选择文件';
+                fileTypeBadge.textContent = '—';
+                fileSizeInfo.textContent = '—';
+                fileCount.textContent = '未加载';
+                setStatus('🔄 已清空', 'info');
+
+                document.querySelectorAll('.preview-toggle .tbtn').forEach(b => b.classList.remove('active'));
+                document.querySelector('.preview-toggle .tbtn[data-mode="original"]').classList.add('active');
+            }
+
+            function resetParams() {
+                strengthSlider.value = 80;
+                scaleSlider.value = 2.0;
+                sharpenSlider.value = 50;
+                fpsSlider.value = 60;
+                bitrateSlider.value = 3;
+                sampleRateSlider.value = 96;
+                bitDepthSlider.value = 24;
+                syncParams();
+                setStatus('🔄 参数已重置', 'info');
+            }
+
+            // ========== 事件绑定 ==========
+            // 上传
+            uploadArea.addEventListener('click', () => fileInput.click());
+            dropZone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    loadFile(e.target.files[0]);
+                }
+                fileInput.value = '';
+            });
+
+            // 拖拽
+            document.addEventListener('dragover', (e) => e.preventDefault());
+            document.addEventListener('drop', (e) => e.preventDefault());
+            previewContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('active');
+            });
+            previewContainer.addEventListener('dragleave', () => {
+                dropZone.classList.remove('active');
+            });
+            previewContainer.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('active');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    loadFile(files[0]);
+                }
+            });
+
+            // 粘贴
+            document.addEventListener('paste', (e) => {
+                const items = e.clipboardData?.items;
+                if (items) {
+                    for (const item of items) {
+                        if (item.type.startsWith('image/')) {
+                            const blob = item.getAsFile();
+                            loadFile(blob);
+                            break;
+                        }
+                    }
+                }
+            });
+
+            // 参数
+            [strengthSlider, scaleSlider, sharpenSlider, fpsSlider, bitrateSlider, sampleRateSlider, bitDepthSlider]
+            .forEach(slider => {
+                slider.addEventListener('input', syncParams);
+            });
+
+            // 格式选择
+            formatBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    formatBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedFormat = this.dataset.ext;
+                    selectedMime = this.dataset.mime;
+                    // 根据格式调整导出名称的扩展名提示
+                });
+            });
+
+            // 文件类型过滤
+            fileTypeTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    fileTypeTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const type = this.dataset.type;
+                    // 实际文件过滤在文件选择时处理
+                });
+            });
+
+            // 预览切换
+            previewToggleBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.dataset.mode === 'enhanced' && !enhancedDataUrl) {
+                        setStatus('⚠️ 请先点击「一键变高清」生成增强版本', 'info');
+                        return;
+                    }
+                    previewMode = this.dataset.mode;
+                    updatePreviewToggle();
+                });
+            });
+
+            // 按钮
+            btnOpen.addEventListener('click', () => fileInput.click());
+            btnClear.addEventListener('click', resetAll);
+            btnClear2.addEventListener('click', resetAll);
+            btnProcess.addEventListener('click', processEnhance);
+            btnProcess2.addEventListener('click', processEnhance);
+            btnExport.addEventListener('click', exportFile);
+            btnExport2.addEventListener('click', exportFile);
+            btnResetParams.addEventListener('click', resetParams);
+
+            // 键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'o') { e.preventDefault();
+                    fileInput.click(); }
+                if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault();
+                    processEnhance(); }
+                if (e.key === 's' && e.ctrlKey) { e.preventDefault();
+                    exportFile(); }
+                if (e.key === 'Escape') { resetAll(); }
+            });
+
+            // ========== 启动 ==========
+            syncParams();
+            setStatus('💡 上传文件后点击「一键变高清」', 'info');
+            updateFileCount();
+
+            console.log('✦ 一键变高清 Pro 已就绪');
+            console.log('  - 支持图片 / 视频 / 音频');
+            console.log('  - Ctrl+O 打开 | Ctrl+Enter 处理 | Ctrl+S 导出');
+            console.log('  - 拖拽文件到左侧预览区即可上传');
+
+        })();
+    </script>
+</body>
+</html>

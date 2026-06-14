@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驍燁工具箱</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111118;
+            --primary: #00e0ff;
+            --primary-dim: #0088aa;
+            --accent: #7b5cff;
+            --accent-dim: #4a30c0;
+            --text: #c8cdd4;
+            --text-bright: #e8edf4;
+            --text-dim: #6b7280;
+            --border: #1e1e2c;
+            --glow-primary: rgba(0, 224, 255, 0.25);
+            --glow-accent: rgba(123, 92, 255, 0.25);
+            --danger: #ff4472;
+            --danger-glow: rgba(255, 68, 114, 0.3);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ============ 星空粒子背景 ============ */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============ 网格线背景 ============ */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 70%);
+        }
+
+        /* ============ 主容器 ============ */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 90vw;
+            max-width: 950px;
+            padding: 50px 40px 45px;
+            background: rgba(17, 17, 24, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow:
+                0 0 80px rgba(0, 180, 220, 0.06),
+                0 30px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.025);
+            animation: containerEntry 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* 顶部发光线 */
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 10%;
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(0, 224, 255, 0.5),
+                    rgba(123, 92, 255, 0.5),
+                    rgba(0, 224, 255, 0.5),
+                    transparent);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        /* ============ 标题区域 ============ */
+        .header {
+            text-align: center;
+            margin-bottom: 44px;
+        }
+
+        .logo-icon {
+            display: inline-block;
+            width: 56px;
+            height: 56px;
+            margin-bottom: 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0d1b2a 0%, #10182a 100%);
+            border: 1.5px solid rgba(0, 224, 255, 0.35);
+            position: relative;
+            box-shadow: 0 0 30px var(--glow-primary), 0 0 60px rgba(0, 200, 230, 0.12);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        .logo-icon::after {
+            content: '燁';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #00e0ff;
+            text-shadow: 0 0 18px rgba(0, 224, 255, 0.7);
+            letter-spacing: 0;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 30px var(--glow-primary), 0 0 60px rgba(0, 200, 230, 0.12);
+            }
+            50% {
+                box-shadow: 0 0 50px var(--glow-primary), 0 0 90px rgba(0, 220, 250, 0.22);
+            }
+        }
+
+        .title {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            background: linear-gradient(180deg, #e0f0ff 0%, #88c8e8 50%, #4a9ec0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            filter: drop-shadow(0 0 14px rgba(150, 210, 240, 0.4));
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            letter-spacing: 0.18em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-weight: 400;
+            position: relative;
+            display: inline-block;
+        }
+        .subtitle::before,
+        .subtitle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .subtitle::before {
+            left: -42px;
+        }
+        .subtitle::after {
+            right: -42px;
+        }
+
+        /* ============ 分割线 ============ */
+        .divider {
+            width: 60%;
+            max-width: 400px;
+            height: 1px;
+            margin: 0 auto 40px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+            border-radius: 50%;
+        }
+
+        /* ============ 按钮网格 ============ */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 18px;
+            justify-items: center;
+        }
+
+        /* ============ 工具按钮 ============ */
+        .tool-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 220px;
+            padding: 16px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--text-bright);
+            background: rgba(20, 20, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            overflow: hidden;
+            white-space: nowrap;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 按钮左侧光条 */
+        .tool-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15%;
+            height: 70%;
+            width: 2px;
+            border-radius: 0 2px 2px 0;
+            background: var(--primary);
+            opacity: 0;
+            transform: scaleY(0.5);
+            transition: all var(--transition);
+            box-shadow: 0 0 10px var(--primary), 0 0 20px var(--glow-primary);
+        }
+
+        /* 按钮底部光晕 */
+        .tool-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 224, 255, 0.5), transparent);
+            opacity: 0;
+            transition: all var(--transition);
+            border-radius: 50%;
+        }
+
+        .tool-btn:hover {
+            border-color: rgba(0, 224, 255, 0.4);
+            background: rgba(25, 28, 40, 0.85);
+            box-shadow:
+                0 0 30px var(--glow-primary),
+                0 8px 28px rgba(0, 0, 0, 0.45),
+                inset 0 0 40px rgba(0, 200, 240, 0.04);
+            transform: translateY(-3px);
+            color: #fff;
+        }
+        .tool-btn:hover::before {
+            opacity: 1;
+            transform: scaleY(1);
+        }
+        .tool-btn:hover::after {
+            opacity: 1;
+        }
+
+        .tool-btn:active {
+            transform: translateY(-1px) scale(0.97);
+            transition: all 0.1s ease;
+        }
+
+        /* 按钮图标 */
+        .tool-btn .icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            transition: transform var(--transition);
+            display: inline-block;
+        }
+        .tool-btn:hover .icon {
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 8px rgba(0, 224, 255, 0.6));
+        }
+
+        /* 变体：强调色按钮 */
+        .tool-btn.accent::before {
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent), 0 0 20px var(--glow-accent);
+        }
+        .tool-btn.accent::after {
+            background: linear-gradient(90deg, transparent, rgba(123, 92, 255, 0.5), transparent);
+        }
+        .tool-btn.accent:hover {
+            border-color: rgba(123, 92, 255, 0.45);
+            box-shadow:
+                0 0 30px var(--glow-accent),
+                0 8px 28px rgba(0, 0, 0, 0.45),
+                inset 0 0 40px rgba(123, 92, 255, 0.05);
+        }
+
+        /* 变体：警告色按钮 */
+        .tool-btn.danger::before {
+            background: var(--danger);
+            box-shadow: 0 0 10px var(--danger), 0 0 20px var(--danger-glow);
+        }
+        .tool-btn.danger::after {
+            background: linear-gradient(90deg, transparent, rgba(255, 68, 114, 0.5), transparent);
+        }
+        .tool-btn.danger:hover {
+            border-color: rgba(255, 68, 114, 0.45);
+            box-shadow:
+                0 0 30px var(--danger-glow),
+                0 8px 28px rgba(0, 0, 0, 0.45),
+                inset 0 0 40px rgba(255, 68, 114, 0.05);
+        }
+
+        /* ============ 页脚版本信息 ============ */
+        .footer {
+            text-align: center;
+            margin-top: 38px;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            color: var(--text-dim);
+            opacity: 0.6;
+        }
+        .footer .dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin: 0 8px;
+            animation: dotBlink 2s ease-in-out infinite;
+            box-shadow: 0 0 6px var(--primary);
+            vertical-align: middle;
+        }
+        @keyframes dotBlink {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 768px) {
+            .main-container {
+                width: 94vw;
+                padding: 36px 20px 32px;
+                border-radius: 18px;
+            }
+            .title {
+                font-size: 2rem;
+                letter-spacing: 0.05em;
+            }
+            .subtitle {
+                font-size: 0.8rem;
+                letter-spacing: 0.12em;
+            }
+            .subtitle::before,
+            .subtitle::after {
+                width: 20px;
+            }
+            .subtitle::before {
+                left: -28px;
+            }
+            .subtitle::after {
+                right: -28px;
+            }
+            .tools-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+            }
+            .tool-btn {
+                padding: 14px 12px;
+                font-size: 0.88rem;
+                border-radius: var(--radius-sm);
+                max-width: 180px;
+            }
+            .tool-btn .icon {
+                font-size: 1.1rem;
+            }
+            .logo-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+            }
+            .logo-icon::after {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .tool-btn {
+                padding: 12px 8px;
+                font-size: 0.8rem;
+                letter-spacing: 0.02em;
+                gap: 6px;
+                max-width: 100%;
+            }
+            .tool-btn .icon {
+                font-size: 1rem;
+            }
+            .title {
+                font-size: 1.6rem;
+            }
+            .main-container {
+                padding: 28px 14px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星空粒子画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 网格背景 -->
+    <div class="grid-bg"></div>
+
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo-icon"></div>
+            <h1 class="title">驍燁工具箱</h1>
+            <p class="subtitle">XIAO YE · TOOLKIT</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 工具按钮网格 -->
+        <div class="tools-grid" id="toolsGrid">
+            <!-- 按钮由 JavaScript 动态生成，方便修改 -->
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <span class="dot"></span> READY · 随时待命 <span class="dot"></span>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  🔧🔧🔧  在这里修改 / 添加 / 删除工具按钮  🔧🔧🔧
+        //  每个对象包含：
+        //    name   : 按钮显示名称
+        //    icon   : 按钮图标 (可以是 emoji 或文字)
+        //    url    : 点击跳转的链接
+        //    variant: 可选，颜色变体 "accent"(紫色) 或 "danger"(红色)，不填则为默认蓝色
+        // ============================================================
+        const tools = [
+            {
+                name: '雷霆翻译器',
+                icon: '💬',
+                url: 'traslate.html',
+                variant: '' // 默认蓝色
+            }, {
+                name: '图片编辑器',
+                icon: '🖼',
+                url: 'picture.html',
+                variant: 'accent' // 紫色
+            }, {
+                name: '音频编辑器',
+                icon: '🎵',
+                url: 'music.html',
+                variant: ''
+            }, {
+                name: '图片编辑器Pro',
+                icon: '🎨',
+                url: 'Photoshop.html',
+                variant: 'accent'
+            }, {
+                name: '剪映模拟',
+                icon: '▶️',
+                url: 'capcut.html',
+                variant: ''
+            }, {
+                name: '全能压缩器',
+                icon: '🗂',
+                url: 'zip.html',
+                variant: ''
+            }, {
+                name: '变清晰神器',
+                icon: '📸',
+                url: '4K.html',
+                variant: 'danger' // 红色
+            }, {
+                name: '笔记神器',
+                icon: '📚',
+                url: 'note.html',
+                variant: 'accent'
+            },{
+                name: '音乐盒子',
+                icon: '💿',
+                url: 'notebox.html',
+                variant: 'accent'
+            },
+            // 👇 可以继续在这里添加更多按钮，格式同上
+            // {
+            //     name: '新工具',
+            //     icon: '⚡',
+            //     url: 'https://example.com',
+            //     variant: ''
+            // },
+        ];
+
+        // ============================================================
+        //  渲染按钮到页面（无需修改下方代码）
+        // ============================================================
+        function renderTools() {
+            const grid = document.getElementById('toolsGrid');
+            grid.innerHTML = '';
+
+            tools.forEach(tool => {
+                const btn = document.createElement('a');
+                btn.className = 'tool-btn';
+                if (tool.variant === 'accent') btn.classList.add('accent');
+                if (tool.variant === 'danger') btn.classList.add('danger');
+                btn.href = tool.url;
+                btn.target = '_blank';
+                btn.rel = 'noopener noreferrer';
+                btn.title = tool.name;
+
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'icon';
+                iconSpan.textContent = tool.icon;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = tool.name;
+
+                btn.appendChild(iconSpan);
+                btn.appendChild(nameSpan);
+                grid.appendChild(btn);
+            });
+        }
+
+        renderTools();
+
+        // ============================================================
+        //  星空粒子动画
+        // ============================================================
+        (function() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const maxParticles = 90;
+            let animId;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', () => {
+                resize();
+                initParticles();
+            });
+
+            class Particle {
+                constructor() {
+                    this.reset(true);
+                }
+                reset(init = false) {
+                    this.x = Math.random() * canvas.width;
+                    this.y = init ? Math.random() * canvas.height : canvas.height + 10;
+                    this.size = Math.random() * 1.8 + 0.5;
+                    this.speedY = -(Math.random() * 0.6 + 0.2);
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.opacity = Math.random() * 0.6 + 0.2;
+                    this.flickerSpeed = Math.random() * 0.02 + 0.005;
+                    this.flickerOffset = Math.random() * Math.PI * 2;
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.opacity += Math.sin(Date.now() * this.flickerSpeed + this.flickerOffset) * 0.008;
+                    this.opacity = Math.max(0.05, Math.min(0.8, this.opacity));
+
+                    if (this.y < -20 || this.x < -20 || this.x > canvas.width + 20) {
+                        this.reset();
+                    }
+                }
+                draw(ctx) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(180,220,255,${this.opacity})`;
+                    ctx.fill();
+                    // 微小光晕
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(160,210,255,${this.opacity * 0.15})`;
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < maxParticles; i++) {
+                    particles.push(new Particle());
+                }
+            }
+            initParticles();
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw(ctx);
+                });
+                // 连线（近距离粒子之间）
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 100) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(150,200,240,${0.04 * (1 - dist / 100)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                animId = requestAnimationFrame(animate);
+            }
+            animate();
+
+            // 页面隐藏时暂停动画以节省性能
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    cancelAnimationFrame(animId);
+                } else {
+                    animate();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
